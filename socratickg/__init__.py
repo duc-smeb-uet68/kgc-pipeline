@@ -15,7 +15,7 @@ Typical usage:
 
 Or run the full pipeline from the command line:
 
-    python -m socratickg.run --dataset <hf_dataset_name>
+    python -m socratickg.run --dataset-path data/Data-Sub.xlsx --text-field Document
 
 Reference:
     Choi, S., Jeon, W., Yang, K., & Kim, T. (2026).

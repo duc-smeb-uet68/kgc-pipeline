@@ -1,34 +1,37 @@
 """Central configuration for the SocraticKG pipeline.
 
-All credentials are loaded from environment variables. Set them before
+All settings are loaded from environment variables. Set them before
 running, e.g. via a `.env` file (see `.env.example`) or the shell:
 
-    export OPENAI_API_KEY="..."
-    export OPENAI_BASE_URL="https://api.openai.com/v1"
-    export MODEL_NAME="gpt-4o"
+    export MODEL_NAME="Qwen/Qwen3-14B"
 """
 
 import os
 from pathlib import Path
 
+import torch
+
 
 # -----------------------------------------------------------------------------
-# LLM API configuration
+# Model configuration
 # -----------------------------------------------------------------------------
-API_KEY: str = os.environ.get("OPENAI_API_KEY", "")
-BASE_URL: str = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
-MODEL_NAME: str = os.environ.get("MODEL_NAME", "gpt-4o")
+MODEL_NAME: str = os.environ.get("MODEL_NAME", "Qwen/Qwen3-14B")
+SYSTEM_PROMPT: str = os.environ.get("SYSTEM_PROMPT", "Bạn là một AI assistant hữu ích. Hãy luôn tuân thủ nghiêm ngặt các định dạng JSON được yêu cầu.")
+
+# Device and dtype
+DEVICE_MAP: str = os.environ.get("DEVICE_MAP", "auto")
+_dtype_str = os.environ.get("TORCH_DTYPE", "bfloat16")
+TORCH_DTYPE = getattr(torch, _dtype_str, torch.bfloat16)
 
 # Generation hyperparameters
 MAX_NEW_TOKENS: int = int(os.environ.get("MAX_NEW_TOKENS", "16000"))
-TEMPERATURE: float = float(os.environ.get("TEMPERATURE", "0"))
-
+TEMPERATURE: float = float(os.environ.get("TEMPERATURE", "0.6"))
 
 # -----------------------------------------------------------------------------
 # Embedding model used for canonicalization clustering
 # -----------------------------------------------------------------------------
 EMBEDDING_MODEL: str = os.environ.get(
-    "EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"
+    "EMBEDDING_MODEL", "dangvantuan/vietnamese-embedding"
 )
 
 
@@ -56,12 +59,3 @@ def build_output_dirs(base: Path) -> dict:
     for p in dirs.values():
         p.mkdir(parents=True, exist_ok=True)
     return dirs
-
-
-def validate_credentials() -> None:
-    """Raise a clear error if required credentials are missing."""
-    if not API_KEY:
-        raise RuntimeError(
-            "OPENAI_API_KEY is not set. Export it or create a .env file "
-            "(see .env.example)."
-        )

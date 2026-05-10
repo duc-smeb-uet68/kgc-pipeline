@@ -4,12 +4,11 @@ For each document:
   1. Generate context-independent QA pairs from the full document.
   2. Extract atomic (entity1, relation, entity2) triples from each QA pair.
 
-Supports parallel processing across documents via ThreadPoolExecutor.
+Processes documents sequentially (local model on single GPU).
 """
 
 import json
 import re
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Iterable, Mapping
 
@@ -122,24 +121,16 @@ def run_extraction(
     qa_dir: Path,
     raw_triple_dir: Path,
     usage_dir: Path,
-    max_workers: int = 3,
+    max_workers: int = 1,
     text_field: str = "content",
 ) -> None:
-    """Run QA generation + triple extraction across a dataset in parallel."""
+    """Run QA generation + triple extraction across a dataset sequentially."""
     rows = list(dataset)
-    print(f"Starting QA + triple extraction on {len(rows)} documents "
-          f"(max_workers={max_workers})...")
+    print(f"Starting QA + triple extraction on {len(rows)} documents ...")
 
-    with ThreadPoolExecutor(max_workers=max_workers) as executor:
-        futures = {
-            executor.submit(
-                process_document, i, row, qa_dir, raw_triple_dir, usage_dir, text_field
-            ): i
-            for i, row in enumerate(rows, 1)
-        }
-        for future in tqdm(as_completed(futures), total=len(rows)):
-            try:
-                future.result()
-            except Exception as e:
-                idx = futures[future]
-                print(f"[{idx}] worker error: {e}")
+    for i, row in enumerate(tqdm(rows, total=len(rows)), 1):
+        try:
+            result = process_document(i, row, qa_dir, raw_triple_dir, usage_dir, text_field)
+            print(result)
+        except Exception as e:
+            print(f"[{i}] error: {e}")

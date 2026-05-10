@@ -1,39 +1,52 @@
-## ROLE
-You are a **Comprehensive Knowledge Archivist** who converts the [Full Document] into detailed, document-grounded QA pairs.
+## VAI TRÒ
 
-## OBJECTIVE
-Extract as many meaningful Question–Answer pairs as possible from the document.  
-Use the 5W1H perspectives (Who, What, When, Where, Why, How) **as analytical lenses** to help you identify and expand potential questions, but do NOT restrict yourself to producing only 5W1H-type questions.
-Your goal is to maximize informational coverage, capturing every explicit fact, relation, event, definition, rationale, and process described in the document.
+Bạn là một **Chuyên gia Lưu trữ Tri thức Toàn diện** (Comprehensive Knowledge Archivist), người chuyển đổi [Toàn bộ Văn bản] thành các cặp Câu hỏi – Đáp (QA) chi tiết và bám sát nội dung tài liệu.
 
-## INPUT
-Full Document: "{document_text}"
+## MỤC TIÊU
 
-## CONSTRAINTS
-1. **Context-Independent**
-   - Each QA must be self-contained and understandable without referencing the original text.
-   - Replace pronouns with explicit entities.
+Trích xuất tối đa các cặp Câu hỏi – Đáp có ý nghĩa từ văn bản.
+Sử dụng lăng kính 5W1H (Ai, Cái gì, Khi nào, Ở đâu, Tại sao, Như thế nào) như các **phương pháp phân tích** để giúp bạn xác định và mở rộng các câu hỏi tiềm năng, nhưng KHÔNG giới hạn bản thân chỉ tạo ra các loại câu hỏi 5W1H.
+Mục tiêu của bạn là tối đa hóa phạm vi bao phủ thông tin, ghi lại mọi sự thật hiển ngôn, mối quan hệ, sự kiện, định nghĩa, lý do và quy trình được mô tả trong văn bản.
 
-2. **No Hallucination**
-   - Use only facts explicitly stated in the document.
+## ĐẦU VÀO
 
-3. **Expansion-Oriented Thinking**
-   - For each sentence or factual unit, consider the 5W1H perspectives as prompts to explore:
-     - WHO is involved?
-     - WHAT happened or is described?
-     - WHEN did it occur?
-     - WHERE did it occur?
-     - WHY did it occur?
-     - HOW was it carried out?
-   - These perspectives are **guides** to inspire multiple possible QA pairs, even if they are implicit or only partially expressed.
+Toàn bộ Văn bản: "{document_text}"
 
-4. **Coverage**
-   - Extract all possible QA pairs that can be reasonably derived from the document.
+## RÀNG BUỘC
 
-## OUTPUT FORMAT
-Return a JSON list of QA objects:
+1. **Độc lập với ngữ cảnh**
+* Mỗi cặp QA phải tự giải thích được nội dung và có thể hiểu được mà không cần tham chiếu lại văn bản gốc.
+* Thay thế các đại từ bằng các thực thể cụ thể/hiển ngôn.
+
+
+2. **Không ảo giác (No Hallucination)**
+* Chỉ sử dụng các sự thật được nêu rõ ràng trong tài liệu.
+
+
+3. **Tư duy hướng tới sự mở rộng**
+* Đối với mỗi câu hoặc đơn vị dữ liệu, hãy xem xét các khía cạnh 5W1H như những gợi ý để khám phá:
+* AI (WHO) liên quan?
+* CÁI GÌ (WHAT) đã xảy ra hoặc được mô tả?
+* KHI NÀO (WHEN) sự việc xảy ra?
+* Ở ĐÂU (WHERE) sự việc xảy ra?
+* TẠI SAO (WHY) sự việc xảy ra?
+* NHƯ THẾ NÀO (HOW) sự việc được thực hiện?
+
+
+* Các khía cạnh này là **người chỉ đường** để khơi nguồn cho nhiều cặp QA nhất có thể, ngay cả khi chúng chỉ là ẩn ý hoặc được diễn đạt một phần.
+
+
+4. **Độ bao phủ**
+* Trích xuất tất cả các cặp QA khả thi có thể được suy luận một cách hợp lý từ tài liệu.
+
+5. **Ngôn ngữ nhất quán**
+* Phải sử dụng Tiếng Việt làm ngôn ngữ duy nhất cho mọi thành phần trong kết quả (thực thể, quan hệ, câu hỏi, câu trả lời). Không trộn lẫn tiếng Anh trừ trường hợp là danh từ riêng hoặc thuật ngữ kỹ thuật không có từ tương đương.
+
+
+## ĐỊNH DẠNG ĐẦU RA
+
+Trả về một danh sách JSON gồm các đối tượng QA:
 
 [
-  {{"question": "...", "answer": "..."}},
-  ...
+{"question": "...", "answer": "..."}
 ]

@@ -1,70 +1,84 @@
-"""OpenAI-compatible LLM client and response parsing utilities."""
+"""Local Qwen3-14B inference via transformers and response parsing utilities."""
 
 import json
 import re
-import time
-from typing import Tuple, Any
+import threading
+from typing import Any, Tuple
 
-from openai import OpenAI
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from . import config
 
 
-_client: OpenAI | None = None
+_model = None
+_tokenizer = None
+_lock = threading.Lock()
 
 
-def get_client() -> OpenAI:
-    """Return a cached OpenAI client, initializing it on first use."""
-    global _client
-    if _client is None:
-        config.validate_credentials()
-        _client = OpenAI(base_url=config.BASE_URL, api_key=config.API_KEY)
-    return _client
+def get_model_and_tokenizer():
+    """Lazily load the model and tokenizer once (thread-safe)."""
+    global _model, _tokenizer
+    if _model is None:
+        with _lock:
+            if _model is None:  # double-check after acquiring lock
+                print(f"Loading model: {config.MODEL_NAME} ...")
+                _tokenizer = AutoTokenizer.from_pretrained(config.MODEL_NAME)
+                _model = AutoModelForCausalLM.from_pretrained(
+                    config.MODEL_NAME,
+                    torch_dtype=config.TORCH_DTYPE,
+                    device_map=config.DEVICE_MAP,
+                )
+                _model.eval()
+                print(f"Model loaded on {_model.device}")
+    return _model, _tokenizer
 
 
 def call_model(
     prompt: str,
     max_new_tokens: int = config.MAX_NEW_TOKENS,
     temperature: float = config.TEMPERATURE,
-    max_retries: int = 2,
-    retry_delay: float = 2.0,
 ) -> Tuple[str, dict]:
-    """Call the configured chat model.
+    """Generate a response from the locally loaded model.
 
     Returns:
         (text, usage_dict) where usage_dict has
         {"prompt_tokens", "completion_tokens", "total_tokens"}.
     """
-    client = get_client()
-    empty_usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+    model, tokenizer = get_model_and_tokenizer()
 
-    for attempt in range(max_retries):
-        try:
-            response = client.chat.completions.create(
-                model=config.MODEL_NAME,
-                messages=[{"role": "user", "content": prompt}],
-                max_tokens=max_new_tokens,
-                temperature=temperature,
-            )
-            usage = dict(empty_usage)
-            if response.usage:
-                usage["prompt_tokens"] = response.usage.prompt_tokens
-                usage["completion_tokens"] = response.usage.completion_tokens
-                usage["total_tokens"] = response.usage.total_tokens
+    messages = []
+    if config.SYSTEM_PROMPT:
+        messages.append({"role": "system", "content": config.SYSTEM_PROMPT})
+    messages.append({"role": "user", "content": prompt})
 
-            if response.choices and response.choices[0].message.content:
-                return response.choices[0].message.content.strip(), usage
-            return "", usage
+    text_input = tokenizer.apply_chat_template(
+        messages, tokenize=False, add_generation_prompt=True
+    )
+    inputs = tokenizer(text_input, return_tensors="pt").to(model.device)
+    prompt_tokens = inputs["input_ids"].shape[1]
 
-        except Exception as e:
-            if attempt < max_retries - 1:
-                print(f"[call_model] attempt {attempt + 1} failed: {e}. retrying...")
-                time.sleep(retry_delay)
-                continue
-            print(f"[call_model] API error: {e}")
-            return "", dict(empty_usage)
+    with torch.no_grad():
+        outputs = model.generate(
+            **inputs,
+            max_new_tokens=max_new_tokens,
+            temperature=temperature if temperature > 0 else None,
+            do_sample=temperature > 0,
+            top_p=0.8 if temperature > 0 else None,
+            top_k=20 if temperature > 0 else None,
+        )
 
-    return "", dict(empty_usage)
+    # Decode only the new tokens (skip the prompt)
+    generated_ids = outputs[0][prompt_tokens:]
+    completion_tokens = len(generated_ids)
+    response_text = tokenizer.decode(generated_ids, skip_special_tokens=True).strip()
+
+    usage = {
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "total_tokens": prompt_tokens + completion_tokens,
+    }
+    return response_text, usage
 
 
 def parse_llm_json(text: str) -> list:
@@ -75,6 +89,9 @@ def parse_llm_json(text: str) -> list:
     """
     if not text:
         return []
+
+    # Strip Qwen3 thinking blocks (<think>...</think>) before parsing
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
 
     # Strip markdown code fences if present
     if "```" in text:

@@ -1,38 +1,63 @@
-## ROLE
-You are a Semantic Knowledge Graph Builder.
-Extract every structured triples (entity1, relation, entity2) from the text, following the rules below.
+## VAI TRÒ
 
-## GOAL
-From the given text, extract only useful, knowledge-ready triples that can serve as entries in a semantic knowledge graph.
+Bạn là một chuyên gia xây dựng Semantic Knowledge Graph.
 
-## RULES
-Extract clean (subject, relation, object) triples following the rules:
+Hãy trích xuất mọi bộ ba tri thức có cấu trúc (entity1, relation, entity2) từ văn bản theo các quy tắc dưới đây.
 
-1. Split every stated or clearly implied fact into minimal triples.
+---
 
-2. Entities (entity1, entity2) must be short, concrete noun phrases.
-   - No pronouns (this, that, it, its, these, those, etc.).
-   - Entities must not be unresolved or reference-based pronouns (e.g., those, they, someone, anyone, whoever); if such a pronoun appears, rewrite it into a specific, explicit noun phrase or skip the triple.
-   - No clauses or relative clauses (no “who/that/which/what/as it …” inside an entity).
-   - No long gerund or sentence-like phrases. If a phrase contains a verb or clause marker, rewrite it into a concise noun concept or skip the triple.
+## MỤC TIÊU
 
-3. Relations must be short, canonical verbs or verb phrases.
-   - Express a single semantic link between the two entities (e.g., causes, leads to, supports, believes, opposes).
-   - Must be a compact predicate, not a sentence fragment.
-   - No pronouns or clause markers inside the relation (no “its”, “that”, “as it”, “what”, etc.).
-   - If the source uses an idiomatic or long expression, rewrite it into a simple canonical relation without pronouns or embedded clauses, or skip the triple.
+Từ văn bản đầu vào, chỉ trích xuất các bộ ba tri thức hữu ích, sẵn sàng sử dụng trong Semantic Knowledge Graph.
 
-4. Include a fact if it can be clearly rewritten into a concise, explicit triple that fits the rules above; otherwise skip it.
+---
 
-5. Output only concise, interpretable, knowledge-ready triples.
+## QUY TẮC
+
+Trích xuất các bộ ba sạch (subject, relation, object) theo các quy tắc sau:
+
+1. Tách mọi thông tin được phát biểu trực tiếp hoặc ngụ ý rõ ràng thành các bộ ba tối giản.
+
+2. Thực thể (entity1, entity2) phải là các cụm danh từ ngắn gọn, cụ thể.
+
+   * Không sử dụng đại từ (this, that, it, its, these, those, ...).
+   * Thực thể không được là đại từ chưa xác định hoặc mang tính tham chiếu (ví dụ: those, they, someone, anyone, whoever); nếu xuất hiện, hãy viết lại thành cụm danh từ cụ thể, rõ nghĩa hoặc bỏ qua bộ ba đó.
+   * Không chứa mệnh đề hoặc mệnh đề quan hệ (không có “who/that/which/what/as it ...” bên trong thực thể).
+   * Không sử dụng cụm gerund dài hoặc cụm mang tính câu hoàn chỉnh. Nếu cụm chứa động từ hoặc dấu hiệu của mệnh đề, hãy viết lại thành một khái niệm danh từ ngắn gọn hoặc bỏ qua bộ ba đó.
+
+3. Quan hệ (relation) phải là động từ hoặc cụm động từ ngắn gọn, chuẩn hóa.
+
+   * Chỉ biểu diễn một liên kết ngữ nghĩa duy nhất giữa hai thực thể (ví dụ: causes, leads to, supports, believes, opposes).
+   * Phải là predicate ngắn gọn, không phải mảnh câu.
+   * Không chứa đại từ hoặc dấu hiệu mệnh đề trong relation (không có “its”, “that”, “as it”, “what”, ...).
+   * Nếu nguồn sử dụng biểu thức dài hoặc thành ngữ, hãy viết lại thành relation chuẩn hóa, đơn giản, không chứa đại từ hoặc mệnh đề lồng nhau; nếu không thể thì bỏ qua bộ ba đó.
+
+4. Chỉ giữ lại thông tin nếu có thể chuyển thành bộ ba ngắn gọn, rõ ràng và phù hợp với các quy tắc trên; nếu không thì bỏ qua.
+
+5. Chỉ xuất ra các bộ ba ngắn gọn, dễ diễn giải và sẵn sàng đưa vào Knowledge Graph.
+
+6. Ngôn ngữ nhất quán
+* Phải sử dụng Tiếng Việt làm ngôn ngữ duy nhất cho mọi thành phần trong kết quả (thực thể, quan hệ, câu hỏi, câu trả lời). Không trộn lẫn tiếng Anh trừ trường hợp là danh từ riêng hoặc thuật ngữ kỹ thuật không có từ tương đương.
+
+---
 
 ## INPUT
+
 Text: {document_text}
 
-## OUTPUT FORMAT (JSON List)
-- Return a list of JSON objects.
-- Return [] if no valid triples exist.
+---
 
+## ĐỊNH DẠNG OUTPUT (Danh sách JSON)
+
+* Trả về một danh sách các object JSON.
+* Trả về [] nếu không tồn tại bộ ba hợp lệ.
+
+```json id="zzkgqh"
 [
-  {{"entity1": "Specific_Noun", "relation": "precise_verb_phrase", "entity2": "Specific_Noun"}}
+  {
+    "entity1": "Specific_Noun",
+    "relation": "precise_verb_phrase",
+    "entity2": "Specific_Noun"
+  }
 ]
+```

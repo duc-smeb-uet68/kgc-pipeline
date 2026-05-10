@@ -85,8 +85,8 @@ for open-sourcing their evaluation framework.
 cp .env.example .env
 # → edit .env with your API key
 
-# Run the full pipeline
-python -m socratickg.run --dataset kyssen/kg-gen-evaluation-essays
+# Run the full pipeline on the local Excel dataset
+python -m socratickg.run --dataset-path data/Data-Sub.xlsx --text-field Document
 
 # Or step-by-step
 python -m socratickg.run --steps extract
@@ -122,15 +122,15 @@ Required variables:
 ```python
 # Programmatic usage (after pip installing dependencies)
 from pathlib import Path
+import pandas as pd
 from socratickg.extraction import run_extraction
 from socratickg.canonicalization import run_canonicalization
 from socratickg.config import build_output_dirs
-from datasets import load_dataset
 
 dirs = build_output_dirs(Path("outputs/my_run"))
-dataset = load_dataset("your/dataset")["train"]
+dataset = pd.read_excel("data/Data-Sub.xlsx").to_dict(orient="records")
 
-run_extraction(dataset, dirs["qa"], dirs["raw_triples"], dirs["usage"])
+run_extraction(dataset, dirs["qa"], dirs["raw_triples"], dirs["usage"], text_field="Document")
 run_canonicalization(dirs["raw_triples"], dirs["final_triples"])
 ```
 

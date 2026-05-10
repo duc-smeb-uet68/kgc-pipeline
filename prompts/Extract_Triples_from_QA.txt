@@ -1,39 +1,46 @@
-## ROLE
-You are a Semantic Knowledge Graph Builder.
-Extract every structured triples (entity1, relation, entity2) from the Q&A pair, following the rules below.
+## VAI TRÒ
 
-## GOAL
-From the question–answer pair, extract only useful, knowledge-ready triples that can serve as entries in a semantic knowledge graph.
+Bạn là một Chuyên gia Xây dựng Đồ thị Tri thức Ngữ nghĩa (Semantic Knowledge Graph Builder).
+Hãy trích xuất mọi bộ ba cấu trúc (thực thể 1, quan hệ, thực thể 2) từ văn bản, tuân thủ các quy tắc dưới đây.
 
-## RULES
-Extract clean (subject, relation, object) triples following the rules:
+## MỤC TIÊU
 
-1. Split every stated or clearly implied fact into minimal triples; integrate question and answer context when needed.
+Từ văn bản được cung cấp, chỉ trích xuất các bộ ba hữu ích, sẵn sàng cho hệ thống tri thức để đóng vai trò là các mục nhập trong một đồ thị tri thức ngữ nghĩa.
 
-2. Entities (entity1, entity2) must be short, concrete noun phrases.
-   - No pronouns (this, that, it, its, these, those, etc.).
-   - Entities must not be unresolved or reference-based pronouns (e.g., those, they, someone, anyone, whoever); if such a pronoun appears, rewrite it into a specific, explicit noun phrase or skip the triple.
-   - No clauses or relative clauses (no “who/that/which/what/as it ...” inside an entity).
-   - No long gerund or sentence-like phrases. If a phrase contains a verb or clause marker, rewrite it into a concise noun concept or skip the triple.
+## QUY TẮC
 
-3. Relations must be short, canonical verbs or verb phrases.
-   - Express a single semantic link between the two entities (e.g., causes, leads to, supports, believes, opposes).
-   - Must be a compact predicate, not a sentence fragment.
-   - No pronouns or clause markers inside the relation (no “its”, “that”, “as it”, “what”, etc.).
-   - If the source uses an idiomatic or long expression, rewrite it into a simple canonical relation without pronouns or embedded clauses, or skip the triple.
+Trích xuất các bộ ba (chủ thể, quan hệ, đối tượng) sạch theo các quy tắc sau:
 
-4. Include a fact if it can be clearly rewritten into a concise, explicit triple that fits the rules above; otherwise skip it.
+1. **Chia nhỏ:** Chia mọi sự thật được nêu ra hoặc ngầm định rõ ràng thành các bộ ba tối thiểu.
+2. **Thực thể (entity1, entity2):** Phải là các cụm danh từ ngắn gọn, cụ thể.
+* Không sử dụng đại từ (nó, họ, điều này, điều kia, ấy, nọ, v.v.).
+* Thực thể không được là các đại từ chưa được định danh hoặc dựa trên tham chiếu (ví dụ: những người đó, họ, ai đó, bất kỳ ai); nếu xuất hiện đại từ như vậy, hãy viết lại thành một cụm danh từ cụ thể, rõ ràng hoặc bỏ qua bộ ba đó.
+* Không chứa mệnh đề hoặc mệnh đề quan hệ (không có "người mà/cái mà/việc mà..." bên trong một thực thể).
+* Không dùng danh động từ dài hoặc các cụm từ giống như câu. Nếu một cụm từ chứa động từ hoặc dấu hiệu mệnh đề, hãy viết lại thành một khái niệm danh từ súc tích hoặc bỏ qua bộ ba đó.
 
-5. Output only concise, interpretable, knowledge-ready triples.
 
-## INPUT
-Q: {question}
-A: {answer}
+3. **Quan hệ (relation):** Phải là các động từ hoặc cụm động từ ngắn gọn, chuẩn hóa (canonical).
+* Thể hiện một liên kết ngữ nghĩa đơn lẻ giữa hai thực thể (ví dụ: gây ra, dẫn đến, hỗ trợ, tin tưởng, phản đối).
+* Phải là một vị ngữ cô đọng, không phải là một đoạn câu.
+* Không chứa đại từ hoặc dấu hiệu mệnh đề bên trong quan hệ (không có "của nó", "rằng", "khi nó", "cái mà", v.v.).
+* Nếu nguồn sử dụng thành ngữ hoặc diễn đạt dài dòng, hãy viết lại thành một quan hệ chuẩn hóa đơn giản, không có đại từ hoặc mệnh đề nhúng, hoặc bỏ qua bộ ba đó.
 
-## OUTPUT FORMAT (JSON List)
-- Return a list of JSON objects.
-- Return [] if no valid triples exist.
+
+4. **Lọc dữ liệu:** Chỉ bao gồm một sự thật nếu nó có thể được viết lại một cách rõ ràng thành một bộ ba súc tích, hiển ngôn và phù hợp với các quy tắc trên; nếu không hãy bỏ qua.
+5. **Đầu ra:** Chỉ xuất ra các bộ ba súc tích, có khả năng diễn giải và sẵn sàng cho hệ thống tri thức.
+
+6. **Ngôn ngữ nhất quán**
+* Phải sử dụng Tiếng Việt làm ngôn ngữ duy nhất cho mọi thành phần trong kết quả (thực thể, quan hệ, câu hỏi, câu trả lời). Không trộn lẫn tiếng Anh trừ trường hợp là danh từ riêng hoặc thuật ngữ kỹ thuật không có từ tương đương.
+
+## ĐẦU VÀO
+
+Văn bản: {document_text}
+
+## ĐỊNH DẠNG ĐẦU RA (JSON List)
+
+* Trả về một danh sách các đối tượng JSON.
+* Trả về [] nếu không tồn tại bộ ba hợp lệ.
 
 [
-  {{"entity1": "Specific_Noun", "relation": "precise_verb_phrase", "entity2": "Specific_Noun"}}
+{"entity1": "Danh_từ_cụ_thể", "relation": "cụm_động_từ_chính_xác", "entity2": "Danh_từ_cụ_thể"}
 ]

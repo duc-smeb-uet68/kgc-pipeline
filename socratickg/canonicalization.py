@@ -9,7 +9,6 @@ Pipeline:
 """
 
 import json
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Iterable
 
@@ -18,6 +17,7 @@ from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer, util
 from sklearn.cluster import KMeans
 from tqdm import tqdm
+from underthesea import word_tokenize
 
 from . import config
 from .llm_client import call_model, parse_llm_json
@@ -96,7 +96,7 @@ def _resolve_items(items: list[str], item_type: str) -> dict[str, str]:
     resolved_map: dict[str, str] = {}
 
     for cluster_items in clusters.values():
-        tokenized = [t.split() for t in cluster_items]
+        tokenized = [word_tokenize(t, format="text").split() for t in cluster_items]
         bm25 = BM25Okapi(tokenized)
         cluster_indices = [unique_items.index(t) for t in cluster_items]
         cluster_embs = embeddings[cluster_indices]
@@ -107,7 +107,10 @@ def _resolve_items(items: list[str], item_type: str) -> dict[str, str]:
             t_idx = cluster_items.index(target)
 
             cos_scores = util.cos_sim(cluster_embs[t_idx], cluster_embs)[0].cpu().numpy()
-            bm25_scores = np.array(bm25.get_scores(target.split()))
+
+            target_tokenized = word_tokenize(target, format="text").split()
+            bm25_scores = np.array(bm25.get_scores(target_tokenized))
+
             hybrid = 0.5 * _normalize(cos_scores) + 0.5 * _normalize(bm25_scores)
 
             top_k = np.argsort(hybrid)[::-1][:config.TOP_K_CANDIDATES]
@@ -193,7 +196,7 @@ def resolve_document(raw_triple_path: Path, final_triple_dir: Path) -> str:
 def run_canonicalization(
     raw_triple_dir: Path,
     final_triple_dir: Path,
-    max_workers: int = 3,
+    max_workers: int = 1,
 ) -> None:
     """Canonicalize every `*_raw_triples.json` file in `raw_triple_dir`."""
     files = sorted(raw_triple_dir.glob("*_raw_triples.json"))
@@ -201,13 +204,10 @@ def run_canonicalization(
         print(f"No raw triple files found in {raw_triple_dir}")
         return
 
-    print(f"Starting canonicalization on {len(files)} files (max_workers={max_workers})...")
-    with ThreadPoolExecutor(max_workers=max_workers) as executor:
-        futures = {
-            executor.submit(resolve_document, f, final_triple_dir): f for f in files
-        }
-        for future in tqdm(as_completed(futures), total=len(files)):
-            try:
-                future.result()
-            except Exception as e:
-                print(f"worker error: {e}")
+    print(f"Starting canonicalization on {len(files)} files ...")
+    for f in tqdm(files, total=len(files)):
+        try:
+            result = resolve_document(f, final_triple_dir)
+            print(result)
+        except Exception as e:
+            print(f"worker error: {e}")

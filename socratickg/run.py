@@ -1,23 +1,39 @@
 """CLI entry point for the SocraticKG pipeline.
 
-Runs the full pipeline on a HuggingFace dataset:
+Runs the full pipeline on a local Excel dataset:
     1. 5W1H-guided QA generation + triple extraction
     2. Entity and relation canonicalization
 
 Example:
-    python run.py --dataset kyssen/kg-gen-evaluation-essays --split train
-    python run.py --dataset kyssen/kg-gen-evaluation-essays --steps extract
+    python run.py --dataset-path data/Data-Sub.xlsx --text-field Document
+    python run.py --dataset-path data/Data-Sub.xlsx --steps extract
     python run.py --steps canonicalize --output-dir outputs/my_run
 """
 
 import argparse
 from pathlib import Path
 
-from datasets import load_dataset
+import pandas as pd
 
 from . import config
 from .extraction import run_extraction
 from .canonicalization import run_canonicalization
+
+
+def load_local_dataset(dataset_path: Path, text_field: str) -> list[dict]:
+    df = pd.read_excel(dataset_path)
+    if text_field not in df.columns:
+        available = ", ".join(map(str, df.columns))
+        raise ValueError(
+            f"Column '{text_field}' not found in {dataset_path}. Available columns: {available}"
+        )
+
+    rows = df[df[text_field].notna()].to_dict(orient="records")
+    if not rows:
+        raise ValueError(
+            f"No non-empty rows found in column '{text_field}' of {dataset_path}."
+        )
+    return rows
 
 
 def parse_args() -> argparse.Namespace:
@@ -25,22 +41,16 @@ def parse_args() -> argparse.Namespace:
         description="Run the SocraticKG knowledge graph construction pipeline.",
     )
     parser.add_argument(
-        "--dataset",
-        type=str,
-        default="kyssen/kg-gen-evaluation-essays",
-        help="HuggingFace dataset name to process.",
-    )
-    parser.add_argument(
-        "--split",
-        type=str,
-        default="train",
-        help="Dataset split to use (default: train).",
+        "--dataset-path",
+        type=Path,
+        default=Path("data/Data-Sub.xlsx"),
+        help="Path to the local Excel dataset (default: data/Data-Sub.xlsx).",
     )
     parser.add_argument(
         "--text-field",
         type=str,
-        default="content",
-        help="Name of the column containing the document text (default: content).",
+        default="Document",
+        help="Name of the column containing the document text (default: Document).",
     )
     parser.add_argument(
         "--output-dir",
@@ -56,12 +66,6 @@ def parse_args() -> argparse.Namespace:
         default=["all"],
         help="Which pipeline steps to run (default: all).",
     )
-    parser.add_argument(
-        "--max-workers",
-        type=int,
-        default=3,
-        help="Number of parallel workers per step (default: 3).",
-    )
     return parser.parse_args()
 
 
@@ -74,14 +78,13 @@ def main() -> None:
     do_canon = run_all or "canonicalize" in args.steps
 
     if do_extract:
-        print(f"Loading dataset: {args.dataset} [{args.split}]")
-        dataset = load_dataset(args.dataset)[args.split]
+        print(f"Loading dataset: {args.dataset_path}")
+        dataset = load_local_dataset(args.dataset_path, args.text_field)
         run_extraction(
             dataset=dataset,
             qa_dir=dirs["qa"],
             raw_triple_dir=dirs["raw_triples"],
             usage_dir=dirs["usage"],
-            max_workers=args.max_workers,
             text_field=args.text_field,
         )
 
@@ -89,7 +92,6 @@ def main() -> None:
         run_canonicalization(
             raw_triple_dir=dirs["raw_triples"],
             final_triple_dir=dirs["final_triples"],
-            max_workers=args.max_workers,
         )
 
     print(f"Done. Outputs at: {args.output_dir}")

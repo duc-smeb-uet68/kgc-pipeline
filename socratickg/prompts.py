@@ -1,45 +1,31 @@
-"""Prompt templates used by the SocraticKG pipeline.
+"""Các mẫu Prompt sử dụng cho quy trình SocraticKG.
 
-- WHOLE_DOC_QA_PROMPT: 5W1H-guided QA generation from a full document.
-- EXTRACTION_PROMPT:   Triple extraction from a single QA pair.
-- RESOLUTION_PROMPT:   Entity / relation canonicalization via LLM synonym resolution.
+- WHOLE_DOC_QA_PROMPT: Tạo cặp QA từ toàn bộ văn bản dựa trên hướng dẫn 5W1H.
+- EXTRACTION_PROMPT:   Trích xuất bộ ba (Triple) từ một cặp QA đơn lẻ.
+- RESOLUTION_PROMPT:   Hợp nhất thực thể / quan hệ (Entity/Relation Resolution) thông qua xử lý đồng nghĩa bằng LLM.
 """
 
+# 1. Prompt tạo cặp QA từ tài liệu
+WHOLE_DOC_QA_PROMPT = """## VAI TRÒ
+Bạn là một **Chuyên gia Lưu trữ Tri thức Toàn diện**, người chuyển đổi [Toàn bộ Văn bản] thành các cặp Câu hỏi – Đáp (QA) chi tiết và bám sát nội dung tài liệu.
 
-WHOLE_DOC_QA_PROMPT = """## ROLE
-You are a **Comprehensive Knowledge Archivist** who converts the [Full Document] into detailed, document-grounded QA pairs.
+## MỤC TIÊU
+Trích xuất tối đa các cặp Câu hỏi – Đáp có ý nghĩa từ văn bản.
+Sử dụng lăng kính 5W1H (Ai, Cái gì, Khi nào, Ở đâu, Tại sao, Như thế nào) làm **phương pháp phân tích** để xác định và mở rộng các câu hỏi tiềm năng, nhưng KHÔNG giới hạn bản thân chỉ tạo ra các loại câu hỏi 5W1H.
+Mục tiêu là tối đa hóa phạm vi bao phủ thông tin, ghi lại mọi sự thật hiển ngôn, mối quan hệ, sự kiện, định nghĩa, lý do và quy trình được mô tả trong văn bản.
 
-## OBJECTIVE
-Extract as many meaningful Question-Answer pairs as possible from the document.
-Use the 5W1H perspectives (Who, What, When, Where, Why, How) **as analytical lenses** to help you identify and expand potential questions, but do NOT restrict yourself to producing only 5W1H-type questions.
-Your goal is to maximize informational coverage, capturing every explicit fact, relation, event, definition, rationale, and process described in the document.
+## ĐẦU VÀO
+Toàn bộ Văn bản: "{document_text}"
 
-## INPUT
-Full Document: "{document_text}"
+## RÀNG BUỘC
+1. **Ngôn ngữ:** Bắt buộc sử dụng **tiếng Việt** cho toàn bộ nội dung câu hỏi và câu trả lời.
+2. **Độc lập ngữ cảnh:** Mỗi cặp QA phải tự giải thích được nội dung; thay thế đại từ bằng các thực thể cụ thể.
+3. **Không ảo giác-bịa đặt:** Chỉ sử dụng các sự thật được nêu rõ ràng trong tài liệu.
+4. **Tư duy mở rộng:** Sử dụng 5W1H như người chỉ đường để khơi nguồn cho nhiều cặp QA nhất có thể (Ai liên quan? Việc gì xảy ra? Khi nào? Ở đâu? Tại sao? Cách thức thực hiện?).
+5 **Tính bao phủ** Trích xuất tất cả các cặp Câu hỏi-đáp có thể của văn bản
 
-## CONSTRAINTS
-1. **Context-Independent**
-   - Each QA must be self-contained and understandable without referencing the original text.
-   - Replace pronouns with explicit entities.
-
-2. **No Hallucination**
-   - Use only facts explicitly stated in the document.
-
-3. **Expansion-Oriented Thinking**
-   - For each sentence or factual unit, consider the 5W1H perspectives as prompts to explore:
-     - WHO is involved?
-     - WHAT happened or is described?
-     - WHEN did it occur?
-     - WHERE did it occur?
-     - WHY did it occur?
-     - HOW was it carried out?
-   - These perspectives are **guides** to inspire multiple possible QA pairs, even if they are implicit or only partially expressed.
-
-4. **Coverage**
-   - Extract all possible QA pairs that can be reasonably derived from the document.
-
-## OUTPUT FORMAT
-Return a JSON list of QA objects:
+## ĐỊNH DẠNG ĐẦU RA
+Trả về một danh sách JSON gồm các đối tượng QA:
 
 [
   {{"question": "...", "answer": "..."}},
@@ -47,52 +33,44 @@ Return a JSON list of QA objects:
 ]
 """
 
+# 2. Prompt trích xuất bộ ba (Triples)
+EXTRACTION_PROMPT = """## VAI TRÒ
+Bạn là một Chuyên gia Xây dựng Đồ thị Tri thức Ngữ nghĩa.
+Hãy trích xuất mọi bộ ba cấu trúc (thực thể 1, quan hệ, thực thể 2) từ cặp Câu hỏi & Đáp dưới đây.
 
-EXTRACTION_PROMPT = """## ROLE
-You are a Semantic Knowledge Graph Builder.
-Extract every structured triples (entity1, relation, entity2) from the Q&A pair, following the rules below.
+## MỤC TIÊU
+Chỉ trích xuất các bộ ba hữu ích, sẵn sàng cho việc lưu trữ tri thức (knowledge-ready) để làm đầu vào cho đồ thị tri thức ngữ nghĩa.
 
-## GOAL
-From the question-answer pair, extract only useful, knowledge-ready triples that can serve as entries in a semantic knowledge graph.
+## QUY TẮC
+Trích xuất các bộ ba (chủ thể, quan hệ, đối tượng) sạch theo các quy tắc:
 
-## RULES
-Extract clean (subject, relation, object) triples following the rules:
+1. **Ngôn ngữ:** Mọi thành phần trong bộ ba (entity1, relation, entity2) phải bằng **tiếng Việt**.
+2. **Chia nhỏ:** Tách các sự thật thành các bộ ba tối thiểu; kết hợp ngữ cảnh của cả câu hỏi và trả lời.
+3. **Thực thể (entity1, entity2):** Phải là cụm danh từ ngắn gọn, cụ thể. 
+   - Không dùng đại từ (nó, họ, điều này...). 
+   - Không chứa mệnh đề quan hệ hoặc các danh động từ dài dòng.
+4. **Quan hệ (relation):** Phải là động từ hoặc cụm động từ ngắn gọn, chuẩn hóa (canonical).
+   - Thể hiện một liên kết ngữ nghĩa đơn lẻ (vd: gây ra, dẫn đến, là thành viên của).
+   - Không chứa các đại từ hoặc dấu hiệu mệnh đề phụ.
+5. **Lọc dữ liệu:** Chỉ giữ lại các sự thật có thể viết lại thành bộ ba súc tích; nếu không hãy bỏ qua.
 
-1. Split every stated or clearly implied fact into minimal triples; integrate question and answer context when needed.
-
-2. Entities (entity1, entity2) must be short, concrete noun phrases.
-   - No pronouns (this, that, it, its, these, those, etc.).
-   - Entities must not be unresolved or reference-based pronouns (e.g., those, they, someone, anyone, whoever); if such a pronoun appears, rewrite it into a specific, explicit noun phrase or skip the triple.
-   - No clauses or relative clauses (no "who/that/which/what/as it ..." inside an entity).
-   - No long gerund or sentence-like phrases. If a phrase contains a verb or clause marker, rewrite it into a concise noun concept or skip the triple.
-
-3. Relations must be short, canonical verbs or verb phrases.
-   - Express a single semantic link between the two entities (e.g., causes, leads to, supports, believes, opposes).
-   - Must be a compact predicate, not a sentence fragment.
-   - No pronouns or clause markers inside the relation (no "its", "that", "as it", "what", etc.).
-   - If the source uses an idiomatic or long expression, rewrite it into a simple canonical relation without pronouns or embedded clauses, or skip the triple.
-
-4. Include a fact if it can be clearly rewritten into a concise, explicit triple that fits the rules above; otherwise skip it.
-
-5. Output only concise, interpretable, knowledge-ready triples.
-
-## INPUT
+## ĐẦU VÀO
 Q: {question}
 A: {answer}
 
-## OUTPUT FORMAT (JSON List)
-- Return a list of JSON objects.
-- Return [] if no valid triples exist.
+## ĐỊNH DẠNG ĐẦU RA (JSON List)
+- Trả về một danh sách các đối tượng JSON.
+- Trả về [] nếu không có bộ ba hợp lệ.
 
 [
-  {{"entity1": "Specific_Noun", "relation": "precise_verb_phrase", "entity2": "Specific_Noun"}}
+  {{"entity1": "Danh_từ_cụ_thể", "relation": "cụm_động_từ_chuẩn_hóa", "entity2": "Danh_từ_cụ_thể"}}
 ]
 """
 
-
+# 3. Prompt hợp nhất thực thể/quan hệ (Resolution)
 RESOLUTION_PROMPT = (
-    "Find duplicate {item_type} for the item and an alias that best represents "
-    "the duplicates. Duplicates are those that are the same in meaning, such as "
-    "with variation in tense, plural form, stem form, case, abbreviation, "
-    "shorthand. Return an empty list if there are none."
+    "Hãy tìm các {item_type} trùng lặp cho mục này và đề xuất một định danh (alias) đại diện tốt nhất "
+    "cho các mục trùng lặp đó. Các mục trùng lặp là những mục có cùng ý nghĩa ngữ nghĩa, ví dụ như "
+    "biến thể về thì, số ít/số nhiều, từ căn, viết tắt, hoặc cách viết vắn tắt. "
+    "Sử dụng tiếng Việt làm ngôn ngữ chính. Trả về danh sách rỗng nếu không tìm thấy."
 )
