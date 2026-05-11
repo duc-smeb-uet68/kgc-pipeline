@@ -1,0 +1,107 @@
+[
+  {
+    "entity1": "Văn bản",
+    "relation": "mô tả",
+    "entity2": "đặc điểm dân tộc trong nền giáo dục Việt Nam"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "có đặc điểm",
+    "entity2": "xã hội chủ nghĩa"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "có đặc điểm",
+    "entity2": "tính nhân dân"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "có đặc điểm",
+    "entity2": "dân tộc"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "có đặc điểm",
+    "entity2": "khoa học"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "có đặc điểm",
+    "entity2": "hiện đại"
+  },
+  {
+    "entity1": "Nền giáo dục",
+    "relation": "bao gồm",
+    "entity2": "Chủ nghĩa Mác - Lênin"
+  },
+  {
+    "entity1": "Nền giáo dục",
+    "relation": "bao gồm",
+    "entity2": "Tư tưởng Hồ Chí Minh"
+  },
+  {
+    "entity1": "Nền giáo dục",
+    "relation": "thuộc",
+    "entity2": "Việt Nam"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "có nền tảng lý luận từ",
+    "entity2": "Chủ nghĩa Mác - Lê nin và tư tưởng Hồ Chí Minh"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "lấy",
+    "entity2": "Chủ nghĩa Mác - Lênin"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "lấy",
+    "entity2": "Tư tưởng Hồ Chí Minh"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "có đặc điểm",
+    "entity2": "nhân dân"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "được định hình bởi",
+    "entity2": "tính nhân dân"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "được định hình bởi",
+    "entity2": "tính dân tộc"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "được định hình bởi",
+    "entity2": "tính khoa học"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "được định hình bởi",
+    "entity2": "tính hiện đại"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "có nền tảng lý luận từ",
+    "entity2": "chủ nghĩa Mác - Lê nin"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "có nền tảng lý luận từ",
+    "entity2": "Tư tưởng Hồ Chí Minh"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "thể hiện sự gắn bó với",
+    "entity2": "bản sắc văn hóa và truyền thống dân tộc Việt Nam"
+  },
+  {
+    "entity1": "đặc điểm dân tộc trong nền giáo dục Việt Nam",
+    "relation": "có nền tảng lý luận từ",
+    "entity2": "Khoa học và công nghệ hiện đại"
+  }
+]

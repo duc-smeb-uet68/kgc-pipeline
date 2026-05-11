@@ -26,7 +26,7 @@ def get_model_and_tokenizer():
                 _tokenizer = AutoTokenizer.from_pretrained(config.MODEL_NAME)
                 _model = AutoModelForCausalLM.from_pretrained(
                     config.MODEL_NAME,
-                    torch_dtype=config.TORCH_DTYPE,
+                    dtype=config.TORCH_DTYPE,
                     device_map=config.DEVICE_MAP,
                 )
                 _model.eval()

@@ -1,0 +1,170 @@
+[
+  {
+    "entity1": "Luật này",
+    "relation": "quy định về",
+    "entity2": "hệ thống giáo dục quốc dân",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "quy định về",
+    "entity2": "cơ sở giáo dục",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "quy định về",
+    "entity2": "nhà giáo",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "quy định về",
+    "entity2": "người học",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "quy định về",
+    "entity2": "quản lý nhà nước về giáo dục",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "quy định về",
+    "entity2": "quyền và trách nhiệm của cơ quan, tổ chức, cá nhân liên quan đến hoạt động giáo dục",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "quản lý",
+    "entity2": "cơ quan, tổ chức, cá nhân liên quan đến hoạt động giáo dục",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "điều chỉnh",
+    "entity2": "hệ thống giáo dục quốc dân",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "điều chỉnh",
+    "entity2": "cơ sở giáo dục",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "điều chỉnh",
+    "entity2": "nhà giáo",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "điều chỉnh",
+    "entity2": "người học",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "điều chỉnh",
+    "entity2": "quản lý nhà nước về giáo dục",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "điều chỉnh",
+    "entity2": "quyền và trách nhiệm của các bên liên quan",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "mục đích của",
+    "entity2": "hệ thống giáo dục quốc dân",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "mục đích của",
+    "entity2": "cơ sở giáo dục, nhà giáo, người học",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "mục đích của",
+    "entity2": "quản lý nhà nước về giáo dục",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "mục đích của",
+    "entity2": "quyền và trách nhiệm của cơ quan, tổ chức, cá nhân liên quan đến hoạt động giáo dục",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "quy định về",
+    "entity2": "cơ sở giáo dục",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "đề cập đến",
+    "entity2": "nhà giáo",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "đề cập đến",
+    "entity2": "người học",
+    "source_id": 1
+  },
+  {
+    "entity1": "Quản lý nhà nước về giáo dục",
+    "relation": "được quy định trong phạm vi",
+    "entity2": "Luật này",
+    "source_id": 1
+  },
+  {
+    "entity1": "Cơ quan",
+    "relation": "có quyền và trách nhiệm liên quan đến",
+    "entity2": "hoạt động giáo dục",
+    "source_id": 1
+  },
+  {
+    "entity1": "Tổ chức",
+    "relation": "có quyền và trách nhiệm liên quan đến",
+    "entity2": "hoạt động giáo dục",
+    "source_id": 1
+  },
+  {
+    "entity1": "Cá nhân",
+    "relation": "có quyền và trách nhiệm liên quan đến",
+    "entity2": "hoạt động giáo dục",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "có hiệu lực tại",
+    "entity2": "phạm vi hệ thống giáo dục quốc dân",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "không đề cập đến",
+    "entity2": "thời gian triển khai",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "không đề cập đến",
+    "entity2": "địa điểm áp dụng chi tiết",
+    "source_id": 1
+  },
+  {
+    "entity1": "Luật này",
+    "relation": "không đề cập đến",
+    "entity2": "các quy trình kỹ thuật",
+    "source_id": 1
+  }
+]

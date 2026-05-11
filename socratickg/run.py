@@ -43,7 +43,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--dataset-path",
         type=Path,
-        default=Path("data/Data-Sub.xlsx"),
+        default=Path("data/Book1.xlsx"),
         help="Path to the local Excel dataset (default: data/Data-Sub.xlsx).",
     )
     parser.add_argument(

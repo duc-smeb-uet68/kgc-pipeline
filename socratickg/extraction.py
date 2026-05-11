@@ -131,6 +131,9 @@ def run_extraction(
     for i, row in enumerate(tqdm(rows, total=len(rows)), 1):
         try:
             result = process_document(i, row, qa_dir, raw_triple_dir, usage_dir, text_field)
-            print(result)
+            if result:
+                print(result)
+            else: 
+                print("none")
         except Exception as e:
             print(f"[{i}] error: {e}")

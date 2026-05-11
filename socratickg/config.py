@@ -19,7 +19,7 @@ MODEL_NAME: str = os.environ.get("MODEL_NAME", "Qwen/Qwen3-14B")
 SYSTEM_PROMPT: str = os.environ.get("SYSTEM_PROMPT", "Bạn là một AI assistant hữu ích. Hãy luôn tuân thủ nghiêm ngặt các định dạng JSON được yêu cầu.")
 
 # Device and dtype
-DEVICE_MAP: str = os.environ.get("DEVICE_MAP", "auto")
+DEVICE_MAP: str = os.environ.get("DEVICE_MAP", "cuda")
 _dtype_str = os.environ.get("TORCH_DTYPE", "bfloat16")
 TORCH_DTYPE = getattr(torch, _dtype_str, torch.bfloat16)
 
